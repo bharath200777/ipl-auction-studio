@@ -98,10 +98,25 @@ export function LobbyView({ onEnterRoom }) {
 
   return (
     <div className="min-h-[100dvh] stadium-bg">
-      <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-8 px-4 py-10 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
+      <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-5 px-4 py-5 md:gap-8 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
+        {/* Compact Brand Header shown FIRST on mobile only */}
+        <div className="flex items-center gap-3 lg:hidden">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-brass-400/40 bg-brass-400/15 text-brass-400">
+            <Gavel className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-white">
+              IPL Auction Studio
+            </p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Live Multiplayer Broadcast Console
+            </p>
+          </div>
+        </div>
+
         {/* Left Asymmetric Broadcast Intro */}
-        <div className="space-y-8 lg:pt-8">
-          <div className="flex items-center gap-3">
+        <div className="order-3 space-y-6 lg:order-1 lg:space-y-8 lg:pt-8">
+          <div className="hidden items-center gap-3 lg:flex">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-brass-400/40 bg-brass-400/15 text-brass-400">
               <Gavel className="h-5 w-5" />
             </div>
@@ -178,7 +193,7 @@ export function LobbyView({ onEnterRoom }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 160, damping: 22 }}
-          className="glass-panel rounded-3xl p-6 md:p-7"
+          className="glass-panel order-2 rounded-3xl p-5 md:p-7 lg:order-2"
         >
           <div className="mb-5 flex items-center justify-between">
             <div className="grid w-full grid-cols-2 gap-1.5 rounded-xl bg-stadium-950/75 p-1">
