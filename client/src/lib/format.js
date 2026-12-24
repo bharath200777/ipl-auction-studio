@@ -34,10 +34,10 @@ export function roleLabel(role) {
 }
 
 export function hexToRgba(hex, alpha = 0.2) {
-  if (!hex || typeof hex !== "string") return `rgba(212, 166, 74, ${alpha})`;
+  if (!hex || typeof hex !== "string") return `rgba(255, 255, 255, ${alpha})`;
   const clean = hex.replace("#", "").trim();
   const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
-  if (full.length !== 6) return `rgba(212, 166, 74, ${alpha})`;
+  if (full.length !== 6) return `rgba(255, 255, 255, ${alpha})`;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
   const b = parseInt(full.slice(4, 6), 16);

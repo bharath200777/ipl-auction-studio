@@ -29,7 +29,7 @@ export function SquadPanel({ teams, currentBidderTeamId, myTeamId, onClaimTeam, 
               borderColor: isLeading
                 ? hexToRgba(team.primaryColor, 0.65)
                 : isMine
-                  ? "rgba(212, 166, 74, 0.45)"
+                  ? "rgba(255, 255, 255, 0.45)"
                   : "rgba(255, 255, 255, 0.08)",
             }}
           >

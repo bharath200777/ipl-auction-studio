@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Gavel, Globe, Lock, ShieldCheck, Users, Zap } from "lucide-react";
 import { useAuction } from "../context/AuctionContext.jsx";
+import CometDial from "./CometDial.jsx";
+import SlideCommit from "./SlideCommit.jsx";
+import Crosshair from "./Crosshair.jsx";
+import SpecularButton from "./SpecularButton.jsx";
 
 export function LobbyView({ onEnterRoom }) {
   const { meta, createRoom, joinRoom, connected } = useAuction();
@@ -12,7 +16,6 @@ export function LobbyView({ onEnterRoom }) {
   const [visibility, setVisibility] = useState("PUBLIC"); // PUBLIC | PRIVATE
   const [bidTimerSeconds, setBidTimerSeconds] = useState(15); // 5..15
   const [retentionsEnabled, setRetentionsEnabled] = useState(true);
-  const [retentionType, setRetentionType] = useState("AUTO"); // AUTO | CUSTOM
   const [rtmEnabled, setRtmEnabled] = useState(true);
   const [releasePhaseEnabled, setReleasePhaseEnabled] = useState(true);
   const [selectedTeamIds, setSelectedTeamIds] = useState([]);
@@ -20,6 +23,8 @@ export function LobbyView({ onEnterRoom }) {
   const [rooms, setRooms] = useState([]);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const createdRoomIdRef = useRef(null);
+  const createCardRef = useRef(null);
 
   // Enforce IPL rules automatically when mode or retentions toggle changes
   const effectiveRetentions = mode === "MINI" ? true : retentionsEnabled;
@@ -47,32 +52,51 @@ export function LobbyView({ onEnterRoom }) {
     });
   };
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
+  const performCreateRoom = async () => {
     setFormError("");
+    if (!name.trim()) {
+      const msg = "Please enter a room title before creating.";
+      setFormError(msg);
+      throw new Error(msg);
+    }
     setBusy(true);
+    createdRoomIdRef.current = null;
     try {
       const res = await createRoom({
-        name,
+        name: name.trim(),
         adminName,
         mode,
         visibility,
         bidTimerSeconds,
         retentionsEnabled: effectiveRetentions,
-        retentionType: mode === "MINI" ? "AUTO" : retentionType,
+        retentionType: mode === "MINI" ? "AUTO" : "CUSTOM",
         rtmEnabled: effectiveRtm,
         releasePhaseEnabled: mode === "MINI" ? releasePhaseEnabled : false,
         teamIds: selectedTeamIds,
       });
       if (res?.ok && res.room?.roomId) {
-        onEnterRoom(res.room.roomId);
-      } else {
-        setFormError(res?.error || "Could not create room. Check that the backend server is running.");
+        createdRoomIdRef.current = res.room.roomId;
+        return res.room.roomId;
       }
+      const msg = res?.error || "Could not create room. Check that the backend server is running.";
+      setFormError(msg);
+      throw new Error(msg);
     } catch (err) {
-      setFormError(err?.message || "Could not create room. Check that the backend server is running.");
+      const msg = err?.message || "Could not create room. Check that the backend server is running.";
+      setFormError(msg);
+      throw new Error(msg);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    try {
+      const roomId = await performCreateRoom();
+      if (roomId) onEnterRoom(roomId);
+    } catch {
+      // formError already populated
     }
   };
 
@@ -138,29 +162,11 @@ export function LobbyView({ onEnterRoom }) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              { icon: Zap, title: "Atomic Bidding Engine", desc: "Concurrent clicks serialized cleanly on the server." },
-              { icon: ShieldCheck, title: "Mega, Mini & RTM Rules", desc: "Automatic purse slabs, squad caps, and RTM locks." },
-              { icon: Users, title: "Projector & OBS Ready", desc: "Dedicated read-only TV and transparent overlay routes." },
-              { icon: Gavel, title: "Algorithmic Best-XI", desc: "Instant leaderboard, pitch view, superlatives & exports." },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="glass-subtle rounded-2xl p-4">
-                  <Icon className="h-5 w-5 text-brass-400" strokeWidth={1.75} />
-                  <h3 className="mt-2.5 font-display text-sm font-bold text-white">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Active Rooms Quick-Join */}
+          {/* Active Public Rooms Quick-Join (promoted right under headline) */}
           {rooms.length > 0 && (
             <div className="space-y-2.5">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
-                Active Rooms on Server
+              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-brass-300">
+                Live Public Tables
               </p>
               <div className="space-y-2">
                 {rooms.slice(0, 4).map((r) => (
@@ -186,15 +192,43 @@ export function LobbyView({ onEnterRoom }) {
               </div>
             </div>
           )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { icon: Users, title: "3D Team Draft", desc: "Orbiting franchise carousel to spin and claim your team." },
+              { icon: Zap, title: "Flippable Stats Card", desc: "Tap or drag the player card to flip for 2018–2026 stats." },
+              { icon: ShieldCheck, title: "2025 RTM Final Raise", desc: "Real 3-stage RTM with one-time highest-bidder counter-raise." },
+              { icon: Gavel, title: "Live Room Chat", desc: "Full-width inline chat with verified franchise badges." },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="glass-subtle rounded-2xl p-4">
+                  <Icon className="h-5 w-5 text-brass-400" strokeWidth={1.75} />
+                  <h3 className="mt-2.5 font-display text-sm font-bold text-white">{item.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right Setup Card */}
         <motion.div
+          ref={createCardRef}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 160, damping: 22 }}
-          className="glass-panel order-2 rounded-3xl p-5 md:p-7 lg:order-2"
+          className="glass-panel relative order-2 overflow-hidden rounded-3xl p-5 md:p-7 lg:order-2"
         >
+          <Crosshair
+            containerRef={createCardRef}
+            color="#ffffff"
+            targetEffect="lock"
+            thickness={1}
+            opacity={0.85}
+            smoothing={0.35}
+            showCoordinates
+          />
           <div className="mb-5 flex items-center justify-between">
             <div className="grid w-full grid-cols-2 gap-1.5 rounded-xl bg-stadium-950/75 p-1">
               <button
@@ -265,57 +299,70 @@ export function LobbyView({ onEnterRoom }) {
                   {[
                     ["PUBLIC", "Public Room", "Listed in lobby for anyone to join", Globe],
                     ["PRIVATE", "Private Room", "Hidden — join only via link or code", Lock],
-                  ].map(([key, title, desc, Icon]) => (
-                    <button
-                      type="button"
-                      key={key}
-                      onClick={() => setVisibility(key)}
-                      className={`flex items-start gap-2.5 rounded-2xl border p-3 text-left transition ${
-                        visibility === key
-                          ? "border-brass-400/60 bg-brass-400/12"
-                          : "border-white/10 bg-white/[0.025] hover:border-white/20"
-                      }`}
-                    >
-                      <Icon
-                        className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          visibility === key ? "text-brass-300" : "text-slate-400"
-                        }`}
-                      />
-                      <div>
-                        <p className="font-display text-sm font-bold text-white">{title}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-400">{desc}</p>
-                      </div>
-                    </button>
-                  ))}
+                  ].map(([key, title, desc, Icon]) => {
+                    const active = visibility === key;
+                    return (
+                      <SpecularButton
+                        key={key}
+                        type="button"
+                        size="sm"
+                        radius={16}
+                        tint="#ffffff"
+                        tintOpacity={active ? 0.14 : 0.03}
+                        textColor={active ? "#ffffff" : "#d4d4d4"}
+                        lineColor="#ffffff"
+                        baseColor={active ? "#a3a3a3" : "#404040"}
+                        intensity={active ? 1.15 : 0.9}
+                        idleIntensity={active ? 0.85 : 0.25}
+                        shineSize={active ? 14 : 10}
+                        shineFade={34}
+                        thickness={active ? 1.4 : 1.1}
+                        glow={active ? 1.1 : 0.7}
+                        onClick={() => setVisibility(key)}
+                        className="w-full !justify-start !p-3 text-left"
+                      >
+                        <div className="flex items-start gap-2.5 text-left">
+                          <Icon
+                            className={`mt-0.5 h-4 w-4 shrink-0 ${
+                              active ? "text-white" : "text-slate-400"
+                            }`}
+                          />
+                          <div>
+                            <p className="font-display text-sm font-bold leading-tight text-white">{title}</p>
+                            <p className="mt-1 text-[11px] font-normal leading-snug text-slate-400">{desc}</p>
+                          </div>
+                        </div>
+                      </SpecularButton>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Bid Timer Selector (5s - 15s) */}
-              <div className="rounded-2xl border border-white/10 bg-stadium-950/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-white">Bidding Countdown Timer</p>
-                    <p className="text-[11px] text-slate-400">
-                      Per-lot timer (resets to {Math.max(4, Math.min(bidTimerSeconds, 10))}s on each new bid)
-                    </p>
-                  </div>
-                  <span className="rounded-xl border border-brass-400/40 bg-brass-400/15 px-3 py-1 font-mono text-base font-extrabold text-brass-300 tabular-nums">
-                    {bidTimerSeconds}s
-                  </span>
+              {/* Lot Clock Selector (5s - 15s) using CometDial */}
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-stadium-950/50 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white">Lot Clock</p>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    Range: 5s&ndash;15s per player
+                  </p>
+                  <p className="mt-1.5 inline-flex rounded-lg bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] font-semibold text-brass-300 tabular-nums">
+                    Resets to {Math.max(4, Math.min(bidTimerSeconds, 10))}s on bid
+                  </p>
                 </div>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="font-mono text-[11px] text-slate-500">5s</span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={15}
-                    step={1}
-                    value={bidTimerSeconds}
-                    onChange={(e) => setBidTimerSeconds(Number(e.target.value))}
-                    className="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-brass-400"
-                  />
-                  <span className="font-mono text-[11px] text-slate-500">15s</span>
-                </div>
+                <CometDial
+                  value={bidTimerSeconds}
+                  min={5}
+                  max={15}
+                  step={1}
+                  unit="s"
+                  label="Lot Clock"
+                  accent="#f5f5f5"
+                  ink="#f5f5f5"
+                  size={124}
+                  sweep={300}
+                  thickness={5}
+                  onChange={(v) => setBidTimerSeconds(v)}
+                />
               </div>
 
               {/* Format Switch */}
@@ -325,21 +372,35 @@ export function LobbyView({ onEnterRoom }) {
                   {[
                     ["MEGA", "Mega Auction", "Full reset or custom retentions"],
                     ["MINI", "Mini Auction", "2027 squads + release window"],
-                  ].map(([key, title, desc]) => (
-                    <button
-                      type="button"
-                      key={key}
-                      onClick={() => setMode(key)}
-                      className={`rounded-2xl border p-3.5 text-left transition ${
-                        mode === key
-                          ? "border-brass-400/60 bg-brass-400/12"
-                          : "border-white/10 bg-white/[0.025] hover:border-white/20"
-                      }`}
-                    >
-                      <p className="font-display text-sm font-bold text-white">{title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-400">{desc}</p>
-                    </button>
-                  ))}
+                  ].map(([key, title, desc]) => {
+                    const active = mode === key;
+                    return (
+                      <SpecularButton
+                        key={key}
+                        type="button"
+                        size="sm"
+                        radius={16}
+                        tint="#ffffff"
+                        tintOpacity={active ? 0.14 : 0.03}
+                        textColor={active ? "#ffffff" : "#d4d4d4"}
+                        lineColor="#ffffff"
+                        baseColor={active ? "#a3a3a3" : "#404040"}
+                        intensity={active ? 1.15 : 0.9}
+                        idleIntensity={active ? 0.85 : 0.25}
+                        shineSize={active ? 14 : 10}
+                        shineFade={34}
+                        thickness={active ? 1.4 : 1.1}
+                        glow={active ? 1.1 : 0.7}
+                        onClick={() => setMode(key)}
+                        className="w-full !justify-start !p-3.5 text-left"
+                      >
+                        <div className="text-left">
+                          <p className="font-display text-sm font-bold leading-tight text-white">{title}</p>
+                          <p className="mt-1 text-[11px] font-normal leading-snug text-slate-400">{desc}</p>
+                        </div>
+                      </SpecularButton>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -364,24 +425,8 @@ export function LobbyView({ onEnterRoom }) {
                   </label>
 
                   {retentionsEnabled && (
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      {[
-                        ["AUTO", "Auto / 2027 Real"],
-                        ["CUSTOM", "Custom 2.5m Phase"],
-                      ].map(([k, lbl]) => (
-                        <button
-                          key={k}
-                          type="button"
-                          onClick={() => setRetentionType(k)}
-                          className={`rounded-xl border py-2 text-xs font-semibold transition ${
-                            retentionType === k
-                              ? "border-brass-400/60 bg-brass-400/15 text-brass-200"
-                              : "border-white/10 bg-white/[0.03] text-slate-300"
-                          }`}
-                        >
-                          {lbl}
-                        </button>
-                      ))}
+                    <div className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-slate-300">
+                      <span className="font-semibold text-white">Custom 2.5m Retention Phase</span> — owners pick up to 6 players to retain.
                     </div>
                   )}
 
@@ -403,7 +448,7 @@ export function LobbyView({ onEnterRoom }) {
                       disabled={!retentionsEnabled}
                       checked={effectiveRtm}
                       onChange={(e) => setRtmEnabled(e.target.checked)}
-                      className="h-5 w-5 rounded accent-sky-400"
+                      className="h-5 w-5 rounded accent-brass-400"
                     />
                   </label>
                 </div>
@@ -463,10 +508,29 @@ export function LobbyView({ onEnterRoom }) {
                 </div>
               </div>
 
-              <button type="submit" disabled={busy} className="btn-primary w-full py-3.5 text-base">
-                {busy ? "Creating Room..." : "Create Auction Room"}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              <div className="pt-1">
+                <SlideCommit
+                  label="Slide to create room"
+                  doneLabel="Room Created"
+                  errorLabel="Could not create room"
+                  width="100%"
+                  height={56}
+                  radius={28}
+                  trackColor="#141414"
+                  handleColor="#f5f5f5"
+                  successColor="#22c55e"
+                  dangerColor="#e5484d"
+                  disabled={busy}
+                  holdMs={700}
+                  onConfirm={performCreateRoom}
+                  onDone={() => {
+                    const id = createdRoomIdRef.current;
+                    if (id) {
+                      setTimeout(() => onEnterRoom(id), 420);
+                    }
+                  }}
+                />
+              </div>
             </form>
           ) : (
             <form onSubmit={handleJoin} className="space-y-4">
@@ -485,10 +549,24 @@ export function LobbyView({ onEnterRoom }) {
                   Once inside, claim any open franchise to start bidding or watch as a spectator.
                 </p>
               </div>
-              <button type="submit" disabled={busy || !connected} className="btn-primary w-full py-3.5 text-base">
+              <SpecularButton
+                type="submit"
+                size="md"
+                radius={18}
+                tint="#ffffff"
+                tintOpacity={0.12}
+                textColor="#ffffff"
+                lineColor="#ffffff"
+                baseColor="#525252"
+                intensity={1.1}
+                idleIntensity={0.5}
+                glow={1}
+                disabled={busy || !connected}
+                className="w-full font-display text-base font-bold"
+              >
                 {busy ? "Joining..." : "Enter Auction Room"}
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </SpecularButton>
             </form>
           )}
         </motion.div>

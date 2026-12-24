@@ -22,7 +22,7 @@ export function TimerRing({ seconds = 0, maxSeconds = 15, phase = "BIDDING", pau
         ? "#ef4444"
         : isOnce
           ? "#f59e0b"
-          : "#d4a64a";
+          : "#f5f5f5";
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>

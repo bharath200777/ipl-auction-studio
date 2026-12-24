@@ -7,7 +7,7 @@ import { PlayerPhoto } from "./PlayerPhoto.jsx";
  */
 export function CricketPitchView({ teamResult }) {
   const xi = teamResult?.playingXI || [];
-  const accent = teamResult?.primaryColor || "#d4a64a";
+  const accent = teamResult?.primaryColor || "#f5f5f5";
 
   const topOrder = xi.filter((p) => p.role === "BAT" || p.role === "WK");
   const allRounders = xi.filter((p) => p.role === "AR");

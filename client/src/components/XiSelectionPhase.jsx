@@ -139,7 +139,7 @@ export function XiSelectionPhase({ onLeaveRoom }) {
                 <ShieldCheck className="h-3.5 w-3.5" /> Final Step Before Results
               </div>
               <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">
-                Lock Every Franchise&apos;s Playing XI
+                Final Playing XI Check-In
               </h1>
               <p className="mt-1 text-sm text-slate-400">
                 Every team must either pick their own Playing XI or press <strong className="text-slate-200">Auto-Select Best XI</strong>. Results publish automatically once all teams confirm.

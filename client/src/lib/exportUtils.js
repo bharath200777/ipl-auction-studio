@@ -83,7 +83,7 @@ export function downloadSquadGraphicCard(teamResult, roomName) {
   });
 
   // Best Playing XI grid
-  ctx.fillStyle = "#d4a64a";
+  ctx.fillStyle = "#f5f5f5";
   ctx.font = "700 15px system-ui, sans-serif";
   ctx.fillText("AUTO-SELECTED BEST PLAYING XI", 60, 326);
 

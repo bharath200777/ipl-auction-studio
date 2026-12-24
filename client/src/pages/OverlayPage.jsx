@@ -20,7 +20,7 @@ export function OverlayPage({ roomId }) {
   const lot = room?.currentLot;
   const player = lot?.player;
   const leadingTeam = room?.teams?.find((t) => t.teamId === lot?.currentBidderTeamId) || null;
-  const accent = leadingTeam?.primaryColor || "#d4a64a";
+  const accent = leadingTeam?.primaryColor || "#f5f5f5";
 
   return (
     <div className="flex min-h-[100dvh] w-full items-end justify-center bg-transparent p-6">

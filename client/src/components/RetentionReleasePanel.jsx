@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check, Clock, LogOut, Pause, Play, ShieldCheck } from "lucide-react";
 import { useAuction } from "../context/AuctionContext.jsx";
 import { formatCurrency, formatTimer, hexToRgba } from "../lib/format.js";
+import CircularCarousel from "./CircularCarousel.jsx";
 import { PlayerPhoto } from "./PlayerPhoto.jsx";
 
 export function RetentionReleasePanel() {
@@ -108,6 +109,37 @@ export function RetentionReleasePanel() {
           )}
         </div>
       </div>
+
+      {/* Floating 3D Franchise Carousel when player hasn't claimed a team yet */}
+      {!myTeam && (
+        <div className="mt-5 rounded-3xl border border-white/10 bg-stadium-950/45 pt-4 pb-2">
+          <p className="text-center font-display text-xs font-bold uppercase tracking-[0.18em] text-brass-300">
+            Pick Your Franchise
+          </p>
+          <div className="h-[290px] w-full sm:h-[320px]">
+            <CircularCarousel
+              preset="orbit"
+              intro="rise"
+              cardWidth={138}
+              aspectRatio={0.92}
+              gap={22}
+              speed={12}
+              captions
+              logoMode
+              items={room.teams.map((t) => ({
+                id: t.teamId,
+                src: t.logoUrl,
+                title: t.name,
+                shortCode: t.shortCode,
+                subtitle: `${formatCurrency(t.purseRemainingLakhs)} · ${t.claimed ? `Taken by ${t.ownerName}` : "Open to claim"}`,
+                accent: t.primaryColor,
+                badge: t.claimed ? "TAKEN" : "OPEN",
+              }))}
+              onItemClick={(item) => setSelectedTeamId(item.id)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Franchise selector */}
       <div className="mt-5 flex gap-2 overflow-x-auto pb-2">

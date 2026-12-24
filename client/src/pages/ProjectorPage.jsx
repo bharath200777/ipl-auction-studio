@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Globe, Radio, Shield } from "lucide-react";
 import { HammerOverlay } from "../components/HammerOverlay.jsx";
+import LatticeLoader from "../components/LatticeLoader.jsx";
 import { PlayerPhoto } from "../components/PlayerPhoto.jsx";
 import { TeamBadge } from "../components/TeamBadge.jsx";
 import { TimerRing } from "../components/TimerRing.jsx";
@@ -21,8 +22,21 @@ export function ProjectorPage({ roomId }) {
 
   if (!room) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg text-slate-300">
-        Connecting to projector feed for {roomId}...
+      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6 text-slate-300">
+        <div className="glass-panel rounded-3xl px-8 py-7">
+          <LatticeLoader
+            status="working"
+            label={`Connecting projector (${roomId})`}
+            pattern="sweep"
+            grid={4}
+            color="#f5f5f5"
+            cellSize={7}
+            gap={3}
+            fontSize={16}
+            glow
+            showTimer
+          />
+        </div>
       </div>
     );
   }
@@ -30,7 +44,7 @@ export function ProjectorPage({ roomId }) {
   const lot = room.currentLot;
   const player = lot?.player;
   const leadingTeam = room.teams.find((t) => t.teamId === lot?.currentBidderTeamId) || null;
-  const accent = leadingTeam?.primaryColor || "#d4a64a";
+  const accent = leadingTeam?.primaryColor || "#f5f5f5";
 
   return (
     <div

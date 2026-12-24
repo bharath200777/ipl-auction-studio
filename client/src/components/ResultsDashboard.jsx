@@ -19,6 +19,7 @@ import { useAuction } from "../context/AuctionContext.jsx";
 import { downloadSquadGraphicCard, printSquadPdf } from "../lib/exportUtils.js";
 import { formatCurrency, hexToRgba } from "../lib/format.js";
 import { CricketPitchView } from "./CricketPitchView.jsx";
+import LatticeLoader from "./LatticeLoader.jsx";
 import { PlayerPhoto } from "./PlayerPhoto.jsx";
 
 export function ResultsDashboard({ onLeaveRoom }) {
@@ -55,7 +56,20 @@ export function ResultsDashboard({ onLeaveRoom }) {
   if (!results) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6 text-center">
-        <p className="text-slate-300">Computing final franchise scores...</p>
+        <div className="glass-panel rounded-3xl px-8 py-7">
+          <LatticeLoader
+            status="working"
+            label="Calculating Best-XI scores"
+            pattern="ripple"
+            grid={3}
+            color="#f5f5f5"
+            cellSize={8}
+            gap={3}
+            fontSize={16}
+            glow
+            showTimer
+          />
+        </div>
       </div>
     );
   }
@@ -93,7 +107,7 @@ export function ResultsDashboard({ onLeaveRoom }) {
     {
       label: "Most Frugal",
       icon: Wallet,
-      accent: "#d4a64a",
+      accent: "#f5f5f5",
       title: sup.mostFrugal?.shortCode || "—",
       sub: sup.mostFrugal
         ? `${formatCurrency(sup.mostFrugal.amountLakhs)} unspent`
@@ -240,7 +254,7 @@ export function ResultsDashboard({ onLeaveRoom }) {
                       <span
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold"
                         style={{
-                          backgroundColor: team.rank === 1 ? "#d4a64a" : "rgba(255,255,255,0.07)",
+                          backgroundColor: team.rank === 1 ? "#f5f5f5" : "rgba(255,255,255,0.07)",
                           color: team.rank === 1 ? "#07090f" : "#f8fafc",
                         }}
                       >
@@ -248,7 +262,12 @@ export function ResultsDashboard({ onLeaveRoom }) {
                       </span>
                       <img src={team.logoUrl} alt={team.shortCode} className="h-10 w-10 rounded-full" />
                       <div className="min-w-[160px] flex-1">
-                        <p className="font-display text-base font-bold text-white">{team.name}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-display text-base font-bold text-white">{team.name}</p>
+                          <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-300">
+                            {team.playingXiMode === "CUSTOM" ? "Custom XI" : "Auto XI"}
+                          </span>
+                        </div>
                         <p className="text-xs text-slate-400">
                           {team.squadCount} players ({team.overseasCount} OS) &middot; Purse left{" "}
                           <span className="font-mono text-slate-200">{formatCurrency(team.purseRemainingLakhs)}</span>
