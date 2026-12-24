@@ -1,0 +1,11 @@
+node_modules/
+client/dist/
+server/data/rooms.json
+server/data/rooms.json.tmp
+data_prep/raw/*.csv
+data_prep/__pycache__/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db

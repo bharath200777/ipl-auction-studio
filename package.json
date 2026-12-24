@@ -1,0 +1,18 @@
+{
+  "name": "ipl-auction-realtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time multiplayer IPL Auction Web Application with broadcast-grade UI",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "prep-data": "python data_prep/prepare_data.py"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "team_id": "CSK",
+    "name": "Chennai Super Kings",
+    "short_code": "CSK",
+    "logo_url": "/logos/CSK.png",
+    "primary_color": "#F5B800",
+    "secondary_color": "#1E3A8A",
+    "home_city": "Chennai",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "MI",
+    "name": "Mumbai Indians",
+    "short_code": "MI",
+    "logo_url": "/logos/MI.png",
+    "primary_color": "#0074D9",
+    "secondary_color": "#C99A2E",
+    "home_city": "Mumbai",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "RCB",
+    "name": "Royal Challengers Bengaluru",
+    "short_code": "RCB",
+    "logo_url": "/logos/RCB.png",
+    "primary_color": "#D9232E",
+    "secondary_color": "#1C1F26",
+    "home_city": "Bengaluru",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "KKR",
+    "name": "Kolkata Knight Riders",
+    "short_code": "KKR",
+    "logo_url": "/logos/KKR.png",
+    "primary_color": "#8E63CE",
+    "secondary_color": "#D4A64A",
+    "home_city": "Kolkata",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "SRH",
+    "name": "Sunrisers Hyderabad",
+    "short_code": "SRH",
+    "logo_url": "/logos/SRH.png",
+    "primary_color": "#F26522",
+    "secondary_color": "#1F1D1C",
+    "home_city": "Hyderabad",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "RR",
+    "name": "Rajasthan Royals",
+    "short_code": "RR",
+    "logo_url": "/logos/RR.png",
+    "primary_color": "#EA1A85",
+    "secondary_color": "#1A3B8C",
+    "home_city": "Jaipur",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "DC",
+    "name": "Delhi Capitals",
+    "short_code": "DC",
+    "logo_url": "/logos/DC.png",
+    "primary_color": "#2563EB",
+    "secondary_color": "#DC2626",
+    "home_city": "New Delhi",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "PBKS",
+    "name": "Punjab Kings",
+    "short_code": "PBKS",
+    "logo_url": "/logos/PBKS.png",
+    "primary_color": "#DC2626",
+    "secondary_color": "#CBD5E1",
+    "home_city": "Mullanpur",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "LSG",
+    "name": "Lucknow Super Giants",
+    "short_code": "LSG",
+    "logo_url": "/logos/LSG.png",
+    "primary_color": "#0EA5E9",
+    "secondary_color": "#F97316",
+    "home_city": "Lucknow",
+    "initial_purse_lakhs": 12000
+  },
+  {
+    "team_id": "GT",
+    "name": "Gujarat Titans",
+    "short_code": "GT",
+    "logo_url": "/logos/GT.png",
+    "primary_color": "#38BDF8",
+    "secondary_color": "#B8943F",
+    "home_city": "Ahmedabad",
+    "initial_purse_lakhs": 12000
+  }
+]

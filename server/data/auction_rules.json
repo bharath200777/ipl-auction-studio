@@ -1,0 +1,61 @@
+{
+  "version": "2027.1",
+  "initial_purse_lakhs": 12000,
+  "squad_limits": {
+    "min_players": 18,
+    "max_players": 25,
+    "max_overseas": 8,
+    "max_overseas_xi": 4
+  },
+  "timer": {
+    "initial_seconds": 15,
+    "reset_seconds": 10,
+    "going_once_at": 6,
+    "going_twice_at": 3,
+    "rtm_seconds": 15,
+    "retention_phase_seconds": 150,
+    "release_phase_seconds": 120
+  },
+  "bid_increments": [
+    {
+      "min_lakhs": 0,
+      "max_lakhs": 200,
+      "increment_lakhs": 20
+    },
+    {
+      "min_lakhs": 200,
+      "max_lakhs": 500,
+      "increment_lakhs": 25
+    },
+    {
+      "min_lakhs": 500,
+      "max_lakhs": null,
+      "increment_lakhs": 50
+    }
+  ],
+  "retention": {
+    "max_custom_retentions": 6,
+    "default_rtm_cards": 1,
+    "slabs_lakhs": [1800, 1400, 1100, 1800, 1400, 400]
+  },
+  "base_price_tiers_lakhs": {
+    "marquee": 200,
+    "tier1": 150,
+    "tier2": 100,
+    "tier3": 50,
+    "tier4": 30
+  },
+  "scoring": {
+    "xi_size": 11,
+    "min_bowlers_in_xi": 5,
+    "penalties": {
+      "missing_wicketkeeper": 10,
+      "missing_bowler_each": 5,
+      "missing_spin": 4,
+      "missing_pace": 4,
+      "below_min_squad_each": 2
+    },
+    "bench_bonus_top_n": 4,
+    "bench_bonus_max": 5
+  }
+}
