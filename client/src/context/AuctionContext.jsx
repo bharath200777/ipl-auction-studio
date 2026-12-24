@@ -26,9 +26,16 @@ export function AuctionProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [watchlist, setWatchlist] = useState({}); // { [playerId]: { maxBidLakhs, note } }
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const chatOpenRef = useRef(false);
   const toastTimerRef = useRef(null);
   const prevTimerRef = useRef(null);
   const activeRoomIdRef = useRef(null);
+
+  const setChatDrawerOpen = useCallback((isOpen) => {
+    chatOpenRef.current = isOpen;
+    if (isOpen) setUnreadChatCount(0);
+  }, []);
 
   useEffect(() => {
     activeRoomIdRef.current = activeRoomId;
@@ -105,6 +112,18 @@ export function AuctionProvider({ children }) {
 
     socket.on("rtm_prompt", () => {
       broadcastAudio.playRtm();
+    });
+
+    socket.on("chat_message", (msg) => {
+      setRoom((prev) => {
+        if (!prev) return prev;
+        const existing = prev.chatMessages || [];
+        if (existing.some((m) => m.id === msg.id)) return prev;
+        return { ...prev, chatMessages: [...existing, msg].slice(-120) };
+      });
+      if (!chatOpenRef.current) {
+        setUnreadChatCount((c) => c + 1);
+      }
     });
 
     socket.on("auction_ended", (payload) => {
@@ -357,6 +376,8 @@ export function AuctionProvider({ children }) {
     watchlist,
     toggleWatchlistPlayer,
     updateWatchlistNote,
+    unreadChatCount,
+    setChatDrawerOpen,
     createRoom,
     joinRoom,
     claimTeam,

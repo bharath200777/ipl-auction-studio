@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Clock, Globe, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
+import { CheckCircle2, Clock, Globe, MessageSquare, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
 import { useAuction } from "../context/AuctionContext.jsx";
 import { formatCurrency, hexToRgba } from "../lib/format.js";
+import { LiveChatDrawer } from "./LiveChatDrawer.jsx";
 import { PlayerPhoto } from "./PlayerPhoto.jsx";
 
 export function XiSelectionPhase({ onLeaveRoom }) {
-  const { room, playerById, myTeam, isAdmin, session, emitAction, showToast } = useAuction();
+  const { room, playerById, myTeam, isAdmin, session, unreadChatCount, setChatDrawerOpen, emitAction, showToast } = useAuction();
   const [selectedTeamId, setSelectedTeamId] = useState(myTeam?.teamId || room?.teams?.[0]?.teamId);
   const [draftIds, setDraftIds] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const activeTeam =
     room?.teams?.find((t) => t.teamId === selectedTeamId) ||
@@ -151,6 +153,21 @@ export function XiSelectionPhase({ onLeaveRoom }) {
                   {confirmedCount}/{totalTeams}
                 </p>
               </div>
+              <button
+                onClick={() => {
+                  setChatOpen(true);
+                  setChatDrawerOpen(true);
+                }}
+                className="btn-ghost relative text-xs"
+              >
+                <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
+                Chat
+                {unreadChatCount > 0 && (
+                  <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-500 px-1 font-mono text-[10px] font-bold text-stadium-950">
+                    {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                  </span>
+                )}
+              </button>
               <button onClick={onLeaveRoom} className="btn-ghost text-xs">
                 &larr; Lobby
               </button>
@@ -334,6 +351,13 @@ export function XiSelectionPhase({ onLeaveRoom }) {
           )}
         </motion.div>
       </div>
+      <LiveChatDrawer
+        open={chatOpen}
+        onClose={() => {
+          setChatOpen(false);
+          setChatDrawerOpen(false);
+        }}
+      />
     </div>
   );
 }

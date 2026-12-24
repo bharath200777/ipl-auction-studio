@@ -97,6 +97,10 @@ export function registerSocketHandlers(io, engine) {
       safeAck(ack, engine.reopenAuction(payload));
     });
 
+    socket.on("send_chat", (payload = {}, ack) => {
+      safeAck(ack, engine.sendChatMessage(payload));
+    });
+
     socket.on("disconnect", () => {
       // Connections drop gracefully; claimed teams keep ownership via ownerToken
     });

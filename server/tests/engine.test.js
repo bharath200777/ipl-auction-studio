@@ -415,3 +415,49 @@ test("public rooms appear in lobby listing while private rooms stay hidden", () 
   assert.ok(engine.getRoom(priv.room.roomId));
   engine.shutdown();
 });
+
+test("live room chat verifies sender identity and keeps message history", () => {
+  const { engine, events } = createHarness();
+  const { room, adminToken } = engine.createRoom({ name: "Chat Room", teamIds: ["CSK", "MI"] });
+  const csk = engine.claimTeam({ roomId: room.roomId, teamId: "CSK", ownerName: "MS Fan" });
+
+  // Empty message rejected
+  const empty = engine.sendChatMessage({ roomId: room.roomId, text: "   " });
+  assert.equal(empty.ok, false);
+
+  // Valid owner message carries CSK badge & broadcasts chat_message event
+  const sent = engine.sendChatMessage({
+    roomId: room.roomId,
+    text: "All in for Bumrah!",
+    teamId: "CSK",
+    ownerToken: csk.ownerToken,
+  });
+  assert.equal(sent.ok, true);
+  assert.equal(sent.message.shortCode, "CSK");
+  assert.equal(sent.message.senderName, "MS Fan");
+  assert.ok(events.some((e) => e.name === "chat_message" && e.payload.text === "All in for Bumrah!"));
+
+  // Spoof attempt claiming MI without MI's ownerToken gets no MI badge
+  const spoof = engine.sendChatMessage({
+    roomId: room.roomId,
+    text: "Fake MI msg",
+    teamId: "MI",
+    senderName: "Guest",
+    ownerToken: csk.ownerToken,
+  });
+  assert.equal(spoof.ok, true);
+  assert.equal(spoof.message.shortCode, null);
+
+  // Admin host badge works with valid adminToken
+  const hostMsg = engine.sendChatMessage({
+    roomId: room.roomId,
+    text: "Round starting now",
+    adminToken,
+  });
+  assert.equal(hostMsg.ok, true);
+  assert.equal(hostMsg.message.isAdmin, true);
+
+  const snap = engine.serializePublicRoom(engine.getRoom(room.roomId));
+  assert.equal(snap.chatMessages.length, 3);
+  engine.shutdown();
+});

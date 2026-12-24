@@ -9,6 +9,7 @@ import {
   Link2,
   ListOrdered,
   Lock,
+  MessageSquare,
   MonitorPlay,
   Radio,
   Shield,
@@ -23,6 +24,8 @@ import { formatCurrency, getCountryCode, hexToRgba, roleLabel } from "../lib/for
 import { AdminControlBar } from "./AdminControlBar.jsx";
 import { AuctionQueueDrawer } from "./AuctionQueueDrawer.jsx";
 import { HammerOverlay } from "./HammerOverlay.jsx";
+import { LiveChatDrawer } from "./LiveChatDrawer.jsx";
+import { LiveChatPanel } from "./LiveChatPanel.jsx";
 import { PlayerPhoto } from "./PlayerPhoto.jsx";
 import { RetentionReleasePanel } from "./RetentionReleasePanel.jsx";
 import { RtmPromptModal } from "./RtmPromptModal.jsx";
@@ -43,11 +46,14 @@ export function LiveArena({ onLeaveRoom }) {
     showToast,
     watchlist,
     toggleWatchlistPlayer,
+    unreadChatCount,
+    setChatDrawerOpen,
     claimTeam,
     emitAction,
   } = useAuction();
   const [watchlistOpen, setWatchlistOpen] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [claimModalTeamId, setClaimModalTeamId] = useState(null);
@@ -226,6 +232,23 @@ export function LiveArena({ onLeaveRoom }) {
             >
               <Bookmark className="h-3.5 w-3.5 text-brass-400" />
               Watchlist ({Object.keys(watchlist).length})
+            </button>
+
+            <button
+              onClick={() => {
+                setChatOpen(true);
+                setChatDrawerOpen(true);
+              }}
+              className="btn-ghost relative py-1.5 text-xs"
+              title="Open live room chat"
+            >
+              <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
+              Chat
+              {unreadChatCount > 0 && (
+                <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-500 px-1 font-mono text-[10px] font-bold text-stadium-950">
+                  {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                </span>
+              )}
             </button>
 
             <a
@@ -568,36 +591,9 @@ export function LiveArena({ onLeaveRoom }) {
                 )}
               </div>
 
-              {/* Lower Strip: Live Bid History + Up Next Preview */}
+              {/* Lower Strip: Inline Live Chat + Up Next Preview */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_280px]">
-                <div className="glass-subtle rounded-2xl p-4">
-                  <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
-                    Live Bid Feed
-                  </h3>
-                  {!lot?.bidHistory?.length ? (
-                    <p className="mt-3 text-xs text-slate-500">Bids will stream here in real time as franchises raise paddles.</p>
-                  ) : (
-                    <div className="mt-2.5 flex max-h-40 flex-col gap-1.5 overflow-y-auto pr-1">
-                      {lot.bidHistory.map((b, idx) => {
-                        const t = room.teams.find((x) => x.teamId === b.teamId);
-                        return (
-                          <div
-                            key={`${b.version}-${b.teamId}`}
-                            className={`flex items-center justify-between rounded-xl px-3 py-1.5 text-xs ${
-                              idx === 0 ? "bg-white/[0.07] font-semibold text-white" : "text-slate-400"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2">
-                              {t && <img src={t.logoUrl} alt={t.shortCode} className="h-5 w-5 rounded-full" />}
-                              <span>{t?.shortCode || b.teamId}</span>
-                            </div>
-                            <span className="font-mono font-bold tabular-nums">{formatCurrency(b.amountLakhs)}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                <LiveChatPanel />
 
                 <div className="glass-subtle rounded-2xl p-4">
                   <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
@@ -712,6 +708,13 @@ export function LiveArena({ onLeaveRoom }) {
 
       <AuctionQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
       <WatchlistDrawer open={watchlistOpen} onClose={() => setWatchlistOpen(false)} />
+      <LiveChatDrawer
+        open={chatOpen}
+        onClose={() => {
+          setChatOpen(false);
+          setChatDrawerOpen(false);
+        }}
+      />
       <RtmPromptModal />
       <HammerOverlay banner={room.lastBanner} />
     </div>

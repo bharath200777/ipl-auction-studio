@@ -226,6 +226,7 @@ export class AuctionEngine {
       lastBanner: null,
       teams,
       auditLog,
+      chatMessages: [],
       results: null,
       endedAt: null,
       reopenExpiresAt: null,
@@ -285,6 +286,47 @@ export class AuctionEngine {
     const team = room.teams.find((t) => t.teamId === teamId);
     if (!team || !team.ownerTokenHash || !ownerToken) return false;
     return team.ownerTokenHash === hashToken(ownerToken);
+  }
+
+  sendChatMessage({ roomId, text, senderName, teamId, ownerToken, adminToken }) {
+    const room = this.getRoom(roomId);
+    if (!room) return { ok: false, error: "Room not found." };
+
+    const cleanText = String(text || "").trim().slice(0, 300);
+    if (!cleanText) return { ok: false, error: "Message cannot be empty." };
+
+    // Resolve trusted sender identity (never spoof another team's badge)
+    let verifiedTeam = null;
+    if (teamId && ownerToken && this.verifyTeamOwner(room, teamId, ownerToken)) {
+      verifiedTeam = room.teams.find((t) => t.teamId === teamId) || null;
+    }
+    const isAdmin = this.verifyAdmin(room, adminToken);
+    const resolvedName = verifiedTeam?.ownerName
+      || String(senderName || (isAdmin ? room.adminName : "Spectator")).trim().slice(0, 28)
+      || "Spectator";
+
+    const msg = {
+      id: crypto.randomUUID(),
+      text: cleanText,
+      senderName: resolvedName,
+      teamId: verifiedTeam?.teamId || null,
+      shortCode: verifiedTeam?.shortCode || null,
+      teamColor: verifiedTeam?.primaryColor || (isAdmin ? "#d4a64a" : "#94a3b8"),
+      logoUrl: verifiedTeam?.logoUrl || null,
+      isAdmin,
+      timestamp: nowIso(),
+    };
+
+    if (!Array.isArray(room.chatMessages)) room.chatMessages = [];
+    room.chatMessages.push(msg);
+    if (room.chatMessages.length > 200) {
+      room.chatMessages = room.chatMessages.slice(-200);
+    }
+
+    room.updatedAt = nowIso();
+    this.repo.set(room.roomId, room);
+    this.emitEvent(room.roomId, "chat_message", msg);
+    return { ok: true, message: msg };
   }
 
   toggleCustomRetention({ roomId, teamId, playerId, ownerToken }) {
@@ -1652,6 +1694,7 @@ export class AuctionEngine {
       }),
       auditLog: room.auditLog.slice(-150).reverse(),
       auditTotalCount: room.auditLog.length,
+      chatMessages: (room.chatMessages || []).slice(-100),
       results: room.results,
       endedAt: room.endedAt,
       reopenExpiresAt: room.reopenExpiresAt,
