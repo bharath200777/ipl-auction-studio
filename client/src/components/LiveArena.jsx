@@ -148,7 +148,7 @@ export function LiveArena({ onLeaveRoom }) {
   const maxWatchBid = player ? watchlist[player.player_id]?.maxBidLakhs : 0;
 
   return (
-    <div className="relative min-h-[100dvh] stadium-bg pb-10">
+    <div className="relative min-h-[100dvh] stadium-bg pb-28 lg:pb-10">
       {/* Dynamic ambient franchise wash */}
       <div
         className="pointer-events-none fixed inset-0 transition-all duration-500"
@@ -198,10 +198,10 @@ export function LiveArena({ onLeaveRoom }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-0.5 md:w-auto md:flex-wrap md:overflow-visible md:pb-0">
             <button
               onClick={handleCopyCode}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-brass-400/30 bg-brass-400/10 px-3 py-1.5 font-mono text-xs font-bold text-brass-300 transition hover:bg-brass-400/20"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-brass-400/30 bg-brass-400/10 px-3 py-1.5 font-mono text-xs font-bold text-brass-300 transition hover:bg-brass-400/20"
               title="Copy room code"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -210,7 +210,7 @@ export function LiveArena({ onLeaveRoom }) {
 
             <button
               onClick={handleCopyInviteLink}
-              className="btn-ghost py-1.5 text-xs"
+              className="btn-ghost shrink-0 py-1.5 text-xs"
               title="Copy shareable invite link"
             >
               {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5 text-brass-400" />}
@@ -219,7 +219,7 @@ export function LiveArena({ onLeaveRoom }) {
 
             <button
               onClick={() => setQueueOpen(true)}
-              className="btn-ghost py-1.5 text-xs"
+              className="btn-ghost shrink-0 py-1.5 text-xs"
               title="View full auction queue"
             >
               <ListOrdered className="h-3.5 w-3.5 text-sky-400" />
@@ -228,7 +228,7 @@ export function LiveArena({ onLeaveRoom }) {
 
             <button
               onClick={() => setWatchlistOpen(true)}
-              className="btn-ghost py-1.5 text-xs"
+              className="btn-ghost shrink-0 py-1.5 text-xs"
             >
               <Bookmark className="h-3.5 w-3.5 text-brass-400" />
               Watchlist ({Object.keys(watchlist).length})
@@ -239,7 +239,7 @@ export function LiveArena({ onLeaveRoom }) {
                 setChatOpen(true);
                 setChatDrawerOpen(true);
               }}
-              className="btn-ghost relative py-1.5 text-xs"
+              className="btn-ghost relative shrink-0 py-1.5 text-xs"
               title="Open live room chat"
             >
               <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
@@ -367,7 +367,7 @@ export function LiveArena({ onLeaveRoom }) {
                             src={player.image_url}
                             alt={player.name}
                             accentColor={leadingTeam ? accentColor : null}
-                            className="aspect-[4/5] w-full rounded-2xl"
+                            className="mx-auto h-48 w-40 rounded-2xl sm:h-60 sm:w-48 md:h-auto md:w-full md:aspect-[4/5]"
                           />
                           <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                             <span className="rounded-lg bg-stadium-950/85 px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
@@ -649,7 +649,7 @@ export function LiveArena({ onLeaveRoom }) {
                 </div>
               )}
 
-              <div className="max-h-[72vh] overflow-y-auto pr-1">
+              <div className="lg:max-h-[72vh] lg:overflow-y-auto lg:pr-1">
                 <SquadPanel
                   teams={room.teams}
                   currentBidderTeamId={lot?.currentBidderTeamId}
@@ -705,6 +705,38 @@ export function LiveArena({ onLeaveRoom }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Sticky thumb-friendly mobile Bid Bar */}
+      {player && room.status === "LIVE" && ["BIDDING", "GOING_ONCE", "GOING_TWICE"].includes(lot?.phase) && (
+        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/15 bg-stadium-950/92 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 shrink-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {lot.timerSeconds}s &middot; {leadingTeam ? leadingTeam.shortCode : "BASE"}
+              </p>
+              <p className="font-mono text-lg font-extrabold leading-tight text-white tabular-nums">
+                {formatCurrency(lot.currentBidLakhs)}
+              </p>
+            </div>
+            <button
+              disabled={Boolean(bidDisabledReason) || bidding}
+              onClick={handlePlaceBid}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-display text-sm font-extrabold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+              style={{
+                backgroundColor: myTeam?.primaryColor || "#d4a64a",
+                color: "#07090f",
+              }}
+            >
+              <Gavel className="h-4 w-4" />
+              {bidDisabledReason
+                ? myTeam
+                  ? bidDisabledReason
+                  : "Claim Team"
+                : `Bid ${formatCurrency(nextBid)}`}
+            </button>
+          </div>
+        </div>
+      )}
 
       <AuctionQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
       <WatchlistDrawer open={watchlistOpen} onClose={() => setWatchlistOpen(false)} />

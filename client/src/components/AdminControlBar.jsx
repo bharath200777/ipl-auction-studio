@@ -24,9 +24,9 @@ export function AdminControlBar() {
 
   return (
     <>
-      <div className="glass-subtle flex flex-wrap items-center gap-2 rounded-2xl px-3.5 py-2.5">
-        <span className="mr-1 rounded-md bg-brass-400/15 px-2 py-1 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-brass-300">
-          Auctioneer
+      <div className="glass-subtle flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl px-3 py-2 lg:flex-wrap lg:px-3.5 lg:py-2.5">
+        <span className="mr-0.5 shrink-0 rounded-md bg-brass-400/15 px-2 py-1 font-display text-[10px] font-bold uppercase tracking-[0.14em] text-brass-300">
+          Host
         </span>
 
         {room.status === "LOBBY" ? (
@@ -101,7 +101,7 @@ export function AdminControlBar() {
           </>
         )}
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex shrink-0 flex-nowrap items-center gap-2">
           <div
             className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-stadium-950/65 px-2.5 py-1"
             title="Live bidding timer (5s–15s)"

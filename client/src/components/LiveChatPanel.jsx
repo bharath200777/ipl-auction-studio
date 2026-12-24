@@ -59,7 +59,7 @@ export function LiveChatPanel() {
       </div>
 
       {/* Scrollable message feed */}
-      <div ref={listRef} className="mt-3 h-64 space-y-2 overflow-y-auto overscroll-contain pr-1 md:h-72">
+      <div ref={listRef} className="mt-3 h-64 space-y-2 overflow-y-auto pr-1 md:h-72">
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-3 text-center text-xs text-slate-500">
             No messages yet — say hi or react to the live bid!
