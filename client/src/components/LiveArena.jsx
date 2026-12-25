@@ -853,7 +853,7 @@ export function LiveArena({ onLeaveRoom }) {
 
       {/* Sticky thumb-friendly mobile Bid Bar */}
       {player && room.status === "LIVE" && ["BIDDING", "GOING_ONCE", "GOING_TWICE"].includes(lot?.phase) && (
-        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/15 bg-stadium-950/92 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+        <div className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/15 bg-stadium-950 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0 shrink-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">

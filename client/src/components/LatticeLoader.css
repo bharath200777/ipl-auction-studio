@@ -228,6 +228,17 @@
   }
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .lattice-loader[data-glow] .lattice-loader__run .lattice-loader__cell:not([data-hole]),
+  .lattice-loader[data-glow] .lattice-loader__mark .lattice-loader__cell[data-on] {
+    box-shadow: none;
+  }
+
+  .lattice-loader__cell {
+    will-change: opacity;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lattice-loader span {
     transition: none;

@@ -180,6 +180,18 @@
   white-space: nowrap;
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .slide-commit__text,
+  .slide-commit__arrow,
+  .slide-commit__spin {
+    filter: none !important;
+  }
+
+  .slide-commit__capsule {
+    will-change: clip-path, transform;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slide-commit__spinner {
     animation: slide-commit-breathe 1.4s ease-in-out infinite;

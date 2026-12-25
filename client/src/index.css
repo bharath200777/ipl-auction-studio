@@ -81,15 +81,28 @@
 /* Remove expensive backdrop-filter blur compositing on mobile for locked 60fps scrolling */
 @media (max-width: 767px), (pointer: coarse) {
   .glass-panel {
-    background: linear-gradient(180deg, rgba(16, 16, 16, 0.96) 0%, rgba(8, 8, 8, 0.98) 100%);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    background: linear-gradient(180deg, rgba(16, 16, 16, 0.97) 0%, rgba(8, 8, 8, 0.99) 100%);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .glass-subtle {
-    background: rgba(18, 18, 18, 0.92);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    background: rgba(18, 18, 18, 0.94);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Kill Tailwind backdrop-blur-* passes on mobile modals, drawers, badges, and sticky bars */
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
   }
 }
 

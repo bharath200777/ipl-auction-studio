@@ -114,3 +114,14 @@
 .flip-card[data-fade='back'] .flip-card__face--back {
   opacity: 1;
 }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .flip-card__shadow {
+    filter: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+  }
+
+  .flip-card__rotor {
+    will-change: transform;
+  }
+}

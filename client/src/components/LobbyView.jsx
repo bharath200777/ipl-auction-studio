@@ -252,14 +252,6 @@ export function LobbyView({ onEnterRoom }) {
             </div>
           </div>
 
-          {!connected && (
-            <div className="mb-4 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
-              Backend server offline. Run <span className="font-mono font-bold">npm start</span> (or{" "}
-              <span className="font-mono font-bold">npm run dev:server</span>) and open{" "}
-              <span className="font-mono font-bold">http://localhost:4000</span>.
-            </div>
-          )}
-
           {formError && (
             <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
               {formError}
