@@ -18,7 +18,6 @@ export function LobbyView({ onEnterRoom }) {
   const [retentionsEnabled, setRetentionsEnabled] = useState(true);
   const [rtmEnabled, setRtmEnabled] = useState(true);
   const [releasePhaseEnabled, setReleasePhaseEnabled] = useState(true);
-  const [selectedTeamIds, setSelectedTeamIds] = useState([]);
   const [joinCode, setJoinCode] = useState("");
   const [rooms, setRooms] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -31,26 +30,11 @@ export function LobbyView({ onEnterRoom }) {
   const effectiveRtm = mode === "MEGA" && retentionsEnabled ? rtmEnabled : false;
 
   useEffect(() => {
-    if (meta.teams?.length && selectedTeamIds.length === 0) {
-      setSelectedTeamIds(meta.teams.map((t) => t.team_id));
-    }
-  }, [meta.teams, selectedTeamIds.length]);
-
-  useEffect(() => {
     fetch("/api/rooms")
       .then((r) => r.json())
       .then((d) => setRooms(d.rooms || []))
       .catch(() => {});
   }, []);
-
-  const toggleTeam = (tid) => {
-    setSelectedTeamIds((prev) => {
-      if (prev.includes(tid)) {
-        return prev.length > 2 ? prev.filter((x) => x !== tid) : prev;
-      }
-      return [...prev, tid];
-    });
-  };
 
   const performCreateRoom = async () => {
     setFormError("");
@@ -72,7 +56,7 @@ export function LobbyView({ onEnterRoom }) {
         retentionType: mode === "MINI" ? "AUTO" : "CUSTOM",
         rtmEnabled: effectiveRtm,
         releasePhaseEnabled: mode === "MINI" ? releasePhaseEnabled : false,
-        teamIds: selectedTeamIds,
+        teamIds: (meta.teams || []).map((t) => t.team_id),
       });
       if (res?.ok && res.room?.roomId) {
         createdRoomIdRef.current = res.room.roomId;
@@ -463,42 +447,6 @@ export function LobbyView({ onEnterRoom }) {
                   <p className="text-[11px] text-slate-500">RTM is automatically disabled for Mini Auctions.</p>
                 </div>
               )}
-
-              {/* Participating Franchises */}
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-300">
-                    Franchises ({selectedTeamIds.length}/10)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTeamIds((meta.teams || []).map((t) => t.team_id))}
-                    className="text-[11px] font-semibold text-brass-400 hover:text-brass-300"
-                  >
-                    Select All
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(meta.teams || []).map((t) => {
-                    const active = selectedTeamIds.includes(t.team_id);
-                    return (
-                      <button
-                        type="button"
-                        key={t.team_id}
-                        onClick={() => toggleTeam(t.team_id)}
-                        className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
-                          active
-                            ? "border-white/25 bg-white/[0.1] text-white"
-                            : "border-white/[0.06] bg-white/[0.02] text-slate-500"
-                        }`}
-                      >
-                        <img src={t.logo_url} alt={t.short_code} className="h-4 w-4 rounded-full" />
-                        {t.short_code}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
 
               <div className="pt-1">
                 <SlideCommit
