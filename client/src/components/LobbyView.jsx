@@ -125,8 +125,8 @@ export function LobbyView({ onEnterRoom }) {
       <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-5 px-4 py-5 md:gap-8 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
         {/* Compact Brand Header shown FIRST on mobile only */}
         <div className="flex items-center gap-3 lg:hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-brass-400/40 bg-brass-400/15 text-brass-400">
-            <Gavel className="h-5 w-5" />
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white">
+            <img src="/logo.jpg" alt="IPL Auction Studio" className="h-full w-full object-cover" />
           </div>
           <div>
             <p className="font-display text-lg font-extrabold leading-tight tracking-tight text-white">
@@ -141,8 +141,8 @@ export function LobbyView({ onEnterRoom }) {
         {/* Left Asymmetric Broadcast Intro */}
         <div className="order-3 space-y-6 lg:order-1 lg:space-y-8 lg:pt-8">
           <div className="hidden items-center gap-3 lg:flex">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-brass-400/40 bg-brass-400/15 text-brass-400">
-              <Gavel className="h-5 w-5" />
+            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white">
+              <img src="/logo.jpg" alt="IPL Auction Studio" className="h-full w-full object-cover" />
             </div>
             <div>
               <p className="font-display text-lg font-extrabold tracking-tight text-white">IPL Auction Studio</p>

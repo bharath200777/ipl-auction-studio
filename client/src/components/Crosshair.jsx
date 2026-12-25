@@ -61,6 +61,7 @@ const Crosshair = ({
   });
 
   useEffect(() => {
+    if (window.matchMedia?.("(hover: none), (pointer: coarse)").matches) return undefined;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return undefined;

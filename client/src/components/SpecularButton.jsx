@@ -163,6 +163,9 @@ const link = (gl) => {
   return null;
 };
 
+const isTouchOnly = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(hover: none), (pointer: coarse)").matches;
+
 const SpecularButton = ({
   children = "Get Started",
   size = "lg",
@@ -193,6 +196,7 @@ const SpecularButton = ({
   const buttonRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
+  const touchOnly = isTouchOnly();
   const settings = {
     radius: Math.max(0, radius),
     lineColor: String(lineColor),
@@ -213,6 +217,7 @@ const SpecularButton = ({
   settingsRef.current = settings;
 
   useEffect(() => {
+    if (touchOnly) return undefined;
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext("webgl2", {
@@ -432,18 +437,20 @@ const SpecularButton = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`specular-button specular-button--${size}${className ? ` ${className}` : ""}`}
+      className={`specular-button specular-button--${size}${touchOnly ? " specular-button--lite" : ""}${className ? ` ${className}` : ""}`}
       style={{
         "--sb-radius": `${radius}px`,
         "--sb-tint": tint,
         "--sb-tint-opacity": tintOpacity,
         "--sb-blur": `${blur}px`,
         "--sb-text-color": textColor,
+        "--sb-base-color": baseColor,
+        "--sb-line-color": lineColor,
         ...style,
       }}
       {...rest}
     >
-      <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      {!touchOnly && <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />}
       <span className="specular-button__label">{children}</span>
     </button>
   );

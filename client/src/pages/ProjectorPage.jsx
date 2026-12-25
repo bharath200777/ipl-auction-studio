@@ -22,21 +22,18 @@ export function ProjectorPage({ roomId }) {
 
   if (!room) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6 text-slate-300">
-        <div className="glass-panel rounded-3xl px-8 py-7">
-          <LatticeLoader
-            status="working"
-            label={`Connecting projector (${roomId})`}
-            pattern="sweep"
-            grid={4}
-            color="#f5f5f5"
-            cellSize={7}
-            gap={3}
-            fontSize={16}
-            glow
-            showTimer
-          />
-        </div>
+      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6">
+        <LatticeLoader
+          status="working"
+          label=""
+          pattern="sweep"
+          grid={4}
+          color="#f5f5f5"
+          cellSize={9}
+          gap={4}
+          glow
+          showTimer={false}
+        />
       </div>
     );
   }

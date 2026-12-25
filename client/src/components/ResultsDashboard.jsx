@@ -55,21 +55,18 @@ export function ResultsDashboard({ onLeaveRoom }) {
 
   if (!results) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6 text-center">
-        <div className="glass-panel rounded-3xl px-8 py-7">
-          <LatticeLoader
-            status="working"
-            label="Calculating Best-XI scores"
-            pattern="ripple"
-            grid={3}
-            color="#f5f5f5"
-            cellSize={8}
-            gap={3}
-            fontSize={16}
-            glow
-            showTimer
-          />
-        </div>
+      <div className="flex min-h-[100dvh] items-center justify-center stadium-bg p-6">
+        <LatticeLoader
+          status="working"
+          label=""
+          pattern="ripple"
+          grid={3}
+          color="#f5f5f5"
+          cellSize={10}
+          gap={4}
+          glow
+          showTimer={false}
+        />
       </div>
     );
   }
