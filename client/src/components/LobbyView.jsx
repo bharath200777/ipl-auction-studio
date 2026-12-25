@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Gavel, Globe, Lock, ShieldCheck, Users, Zap } from "lucide-react";
+import { ArrowRight, Globe, Lock } from "lucide-react";
 import { useAuction } from "../context/AuctionContext.jsx";
 import CometDial from "./CometDial.jsx";
 import SlideCommit from "./SlideCommit.jsx";
@@ -23,6 +23,7 @@ export function LobbyView({ onEnterRoom }) {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const createdRoomIdRef = useRef(null);
+  const joinedRoomIdRef = useRef(null);
   const createCardRef = useRef(null);
 
   // Enforce IPL rules automatically when mode or retentions toggle changes
@@ -84,29 +85,47 @@ export function LobbyView({ onEnterRoom }) {
     }
   };
 
-  const handleJoin = async (e) => {
-    e.preventDefault();
+  const performJoinRoom = async () => {
     const code = joinCode.trim().toUpperCase();
-    if (!code) return;
+    if (!code) {
+      const msg = "Please enter a room code first.";
+      setFormError(msg);
+      throw new Error(msg);
+    }
     setFormError("");
     setBusy(true);
+    joinedRoomIdRef.current = null;
     try {
       const res = await joinRoom(code);
       if (res?.ok) {
-        onEnterRoom(code);
-      } else {
-        setFormError(res?.error || "Could not join room.");
+        joinedRoomIdRef.current = code;
+        return code;
       }
+      const msg = res?.error || "Could not join room.";
+      setFormError(msg);
+      throw new Error(msg);
     } catch (err) {
-      setFormError(err?.message || "Could not join room.");
+      const msg = err?.message || "Could not join room.";
+      setFormError(msg);
+      throw new Error(msg);
     } finally {
       setBusy(false);
     }
   };
 
+  const handleJoin = async (e) => {
+    e.preventDefault();
+    try {
+      const code = await performJoinRoom();
+      if (code) onEnterRoom(code);
+    } catch {
+      // formError already populated
+    }
+  };
+
   return (
     <div className="min-h-[100dvh] stadium-bg">
-      <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-5 px-4 py-5 md:gap-8 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:py-16">
+      <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 content-center gap-6 px-4 py-6 md:gap-10 md:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:py-10">
         {/* Compact Brand Header shown FIRST on mobile only */}
         <div className="flex items-center gap-3 lg:hidden">
           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white">
@@ -117,41 +136,45 @@ export function LobbyView({ onEnterRoom }) {
               IPL Auction Studio
             </p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Live Multiplayer Broadcast Console
+              Live Multiplayer Auction
             </p>
           </div>
         </div>
 
-        {/* Left Asymmetric Broadcast Intro */}
-        <div className="order-3 space-y-6 lg:order-1 lg:space-y-8 lg:pt-8">
+        {/* Left Interactive Brand & Live Tables Column */}
+        <div className="order-3 space-y-6 lg:order-1">
           <div className="hidden items-center gap-3 lg:flex">
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-white">
               <img src="/logo.jpg" alt="IPL Auction Studio" className="h-full w-full object-cover" />
             </div>
             <div>
-              <p className="font-display text-lg font-extrabold tracking-tight text-white">IPL Auction Studio</p>
+              <p className="font-display text-xl font-extrabold tracking-tight text-white">IPL Auction Studio</p>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Server-Authoritative Broadcast Console
+                Live Multiplayer Auction
               </p>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-white md:text-5xl">
-              Run live franchise bidding with zero-lag authority.
+          <div className="space-y-3">
+            <h1 className="font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Host live IPL bidding in real time.
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-slate-400">
-              Built for Mega and Mini auction nights with synchronized countdowns, smart IPL bid slabs,
-              RTM match windows, custom retentions, OBS overlays, and deterministic Best-XI scoring.
+            <p className="max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
+              Create a room, share the code, and draft across all 10 franchises.
             </p>
           </div>
 
-          {/* Active Public Rooms Quick-Join (promoted right under headline) */}
-          {rooms.length > 0 && (
-            <div className="space-y-2.5">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-brass-300">
+          {/* Active Public Rooms Quick-Join */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.16em] text-white/80">
                 Live Public Tables
               </p>
+              <span className="font-mono text-[11px] text-slate-500">
+                {rooms.length} active
+              </span>
+            </div>
+            {rooms.length > 0 ? (
               <div className="space-y-2">
                 {rooms.slice(0, 4).map((r) => (
                   <button
@@ -160,7 +183,7 @@ export function LobbyView({ onEnterRoom }) {
                       const res = await joinRoom(r.roomId);
                       if (res?.ok) onEnterRoom(r.roomId);
                     }}
-                    className="glass-subtle flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition hover:border-brass-400/40"
+                    className="glass-subtle flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition hover:border-white/30 hover:bg-white/[0.06]"
                   >
                     <div>
                       <p className="font-display text-sm font-bold text-white">{r.name}</p>
@@ -168,31 +191,24 @@ export function LobbyView({ onEnterRoom }) {
                         {r.mode} &middot; {r.status} &middot; {r.soldCount} sold &middot; {r.teamCount} teams
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-brass-300">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-white">
                       {r.roomId} <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </button>
                 ))}
               </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[
-              { icon: Users, title: "3D Team Draft", desc: "Orbiting franchise carousel to spin and claim your team." },
-              { icon: Zap, title: "Flippable Stats Card", desc: "Tap or drag the player card to flip for 2018–2026 stats." },
-              { icon: ShieldCheck, title: "2025 RTM Final Raise", desc: "Real 3-stage RTM with one-time highest-bidder counter-raise." },
-              { icon: Gavel, title: "Live Room Chat", desc: "Full-width inline chat with verified franchise badges." },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="glass-subtle rounded-2xl p-4">
-                  <Icon className="h-5 w-5 text-brass-400" strokeWidth={1.75} />
-                  <h3 className="mt-2.5 font-display text-sm font-bold text-white">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</p>
-                </div>
-              );
-            })}
+            ) : (
+              <div className="glass-subtle flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+                <p className="text-xs text-slate-400">No active public rooms right now.</p>
+                <button
+                  type="button"
+                  onClick={() => setTab("JOIN")}
+                  className="shrink-0 font-display text-xs font-bold text-white underline-offset-4 hover:underline"
+                >
+                  Enter Code
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -458,7 +474,7 @@ export function LobbyView({ onEnterRoom }) {
                   radius={28}
                   trackColor="#141414"
                   handleColor="#f5f5f5"
-                  successColor="#22c55e"
+                  successColor="#ffffff"
                   dangerColor="#e5484d"
                   disabled={busy}
                   holdMs={700}
@@ -489,24 +505,29 @@ export function LobbyView({ onEnterRoom }) {
                   Once inside, claim any open franchise to start bidding or watch as a spectator.
                 </p>
               </div>
-              <SpecularButton
-                type="submit"
-                size="md"
-                radius={18}
-                tint="#ffffff"
-                tintOpacity={0.12}
-                textColor="#ffffff"
-                lineColor="#ffffff"
-                baseColor="#525252"
-                intensity={1.1}
-                idleIntensity={0.5}
-                glow={1}
-                disabled={busy || !connected}
-                className="w-full font-display text-base font-bold"
-              >
-                {busy ? "Joining..." : "Enter Auction Room"}
-                <ArrowRight className="h-4 w-4" />
-              </SpecularButton>
+              <div className="pt-1">
+                <SlideCommit
+                  label="Slide to enter room"
+                  doneLabel="Room Joined"
+                  errorLabel="Could not join room"
+                  width="100%"
+                  height={56}
+                  radius={28}
+                  trackColor="#141414"
+                  handleColor="#f5f5f5"
+                  successColor="#ffffff"
+                  dangerColor="#e5484d"
+                  disabled={busy || !connected}
+                  holdMs={700}
+                  onConfirm={performJoinRoom}
+                  onDone={() => {
+                    const id = joinedRoomIdRef.current;
+                    if (id) {
+                      setTimeout(() => onEnterRoom(id), 420);
+                    }
+                  }}
+                />
+              </div>
             </form>
           )}
         </motion.div>
