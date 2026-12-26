@@ -1601,8 +1601,8 @@ export class AuctionEngine {
           changed = true;
         }
       } else if ((lot.phase === "SOLD" || lot.phase === "UNSOLD") && room.lastBanner) {
-        // Auto-advance to next player after brief 2.8s celebration stamp
-        if (now - room.lastBanner.at >= 2800 && room.queue.length > 0) {
+        // Auto-advance to next player after brief 2.0s celebration stamp
+        if (now - room.lastBanner.at >= 2000 && room.queue.length > 0) {
           this.presentNextPlayerInternal(room);
           changed = true;
         }

@@ -4,7 +4,7 @@ import { Gavel, ShieldCheck, XCircle } from "lucide-react";
 import { formatCurrency, hexToRgba } from "../lib/format.js";
 
 export function HammerOverlay({ banner }) {
-  const show = Boolean(banner && Date.now() - banner.at < 2900);
+  const show = Boolean(banner && Date.now() - banner.at < 2000);
   const isSold = banner?.type === "SOLD";
   const isRtm = banner?.type === "RTM";
   const accent = isRtm ? "#38bdf8" : isSold ? banner?.teamColor || "#22c55e" : "#64748b";
