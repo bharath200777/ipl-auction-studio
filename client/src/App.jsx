@@ -188,18 +188,18 @@ export default function App() {
             className="no-print fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-2xl border px-4 py-2.5 text-sm font-semibold shadow-2xl backdrop-blur-xl"
             style={{
               backgroundColor:
-                toast.tone === "error"
-                  ? "rgba(69, 10, 10, 0.92)"
-                  : toast.tone === "success"
-                    ? "rgba(6, 78, 59, 0.92)"
-                    : "rgba(15, 23, 42, 0.92)",
+                toast.tone === "success"
+                  ? "rgba(245, 245, 245, 0.96)"
+                  : toast.tone === "error"
+                    ? "rgba(10, 10, 10, 0.96)"
+                    : "rgba(16, 16, 16, 0.94)",
               borderColor:
-                toast.tone === "error"
-                  ? "rgba(248, 113, 113, 0.45)"
-                  : toast.tone === "success"
-                    ? "rgba(52, 211, 153, 0.45)"
-                    : "rgba(255, 255, 255, 0.16)",
-              color: "#f8fafc",
+                toast.tone === "success"
+                  ? "rgba(255, 255, 255, 0.9)"
+                  : toast.tone === "error"
+                    ? "rgba(255, 255, 255, 0.55)"
+                    : "rgba(255, 255, 255, 0.22)",
+              color: toast.tone === "success" ? "#0a0a0a" : "#ffffff",
             }}
           >
             {toast.message}

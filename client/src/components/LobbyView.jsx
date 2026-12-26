@@ -254,7 +254,7 @@ export function LobbyView({ onEnterRoom }) {
           </div>
 
           {formError && (
-            <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+            <div className="mb-4 rounded-xl border border-white/35 bg-white/[0.07] px-3.5 py-2.5 text-xs font-medium text-white">
               {formError}
             </div>
           )}
