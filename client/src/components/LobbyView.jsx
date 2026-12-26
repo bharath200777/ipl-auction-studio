@@ -6,6 +6,7 @@ import CometDial from "./CometDial.jsx";
 import SlideCommit from "./SlideCommit.jsx";
 import Crosshair from "./Crosshair.jsx";
 import SpecularButton from "./SpecularButton.jsx";
+import InkPulseCheckbox from "./InkPulseCheckbox.jsx";
 
 export function LobbyView({ onEnterRoom }) {
   const { meta, createRoom, joinRoom, connected } = useAuction();
@@ -408,19 +409,13 @@ export function LobbyView({ onEnterRoom }) {
                           : "Full Reset: 0 players & ₹120 Cr equal purse."}
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
+                    <InkPulseCheckbox
                       checked={retentionsEnabled}
                       onChange={(e) => setRetentionsEnabled(e.target.checked)}
-                      className="h-5 w-5 rounded accent-brass-400"
+                      size={32}
+                      ariaLabel="Enable Retentions"
                     />
                   </label>
-
-                  {retentionsEnabled && (
-                    <div className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-slate-300">
-                      <span className="font-semibold text-white">Custom 2.5m Retention Phase</span> — owners pick up to 6 players to retain.
-                    </div>
-                  )}
 
                   <label
                     className={`flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3 ${
@@ -435,12 +430,12 @@ export function LobbyView({ onEnterRoom }) {
                           : "Allows previous franchise to match the winning bid."}
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
+                    <InkPulseCheckbox
                       disabled={!retentionsEnabled}
                       checked={effectiveRtm}
                       onChange={(e) => setRtmEnabled(e.target.checked)}
-                      className="h-5 w-5 rounded accent-brass-400"
+                      size={32}
+                      ariaLabel="Enable RTM (Right to Match)"
                     />
                   </label>
                 </div>
@@ -453,11 +448,11 @@ export function LobbyView({ onEnterRoom }) {
                         Owners can release players back to the pool to reclaim purse.
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
+                    <InkPulseCheckbox
                       checked={releasePhaseEnabled}
                       onChange={(e) => setReleasePhaseEnabled(e.target.checked)}
-                      className="h-5 w-5 rounded accent-brass-400"
+                      size={32}
+                      ariaLabel="Enable Optional 2-Min Release Phase"
                     />
                   </label>
                   <p className="text-[11px] text-slate-500">RTM is automatically disabled for Mini Auctions.</p>
