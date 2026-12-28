@@ -158,7 +158,7 @@ export function LobbyView({ onEnterRoom }) {
 
           <div className="space-y-3">
             <h1 className="font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Host live IPL bidding in real time.
+              Live multiplayer IPL auction game.
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
               Create a room, share the code, and draft across all 10 franchises.
