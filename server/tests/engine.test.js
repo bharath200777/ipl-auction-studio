@@ -461,3 +461,32 @@ test("live room chat verifies sender identity and keeps message history", () => 
   assert.equal(snap.chatMessages.length, 3);
   engine.shutdown();
 });
+
+test("inactive rooms automatically end after 10 minutes", () => {
+  const { engine, events } = createHarness();
+  const { room } = engine.createRoom({
+    name: "Idle Test Room",
+    mode: "MEGA",
+    retentionsEnabled: false,
+    teamIds: ["CSK", "MI"],
+  });
+
+  // 9 minutes idle -> still active
+  const stored = engine.getRoom(room.roomId);
+  const baseMs = Date.parse(stored.updatedAt);
+  assert.deepEqual(engine.checkInactiveRooms(baseMs + 9 * 60 * 1000), []);
+  assert.equal(engine.getRoom(room.roomId).status, "LOBBY");
+
+  // 10 minutes idle -> automatically ended
+  const ended = engine.checkInactiveRooms(baseMs + 10 * 60 * 1000);
+  assert.deepEqual(ended, [room.roomId]);
+
+  const finished = engine.serializePublicRoom(engine.getRoom(room.roomId));
+  assert.equal(finished.status, "COMPLETED");
+  assert.equal(finished.endedByInactivity, true);
+  assert.equal(finished.endReason, "Ended automatically after 10 minutes of inactivity.");
+  assert.ok(events.some((e) => (e.event || e.eventName || e.name) === "notice"));
+  assert.equal(engine.listPublicRooms().length, 0);
+
+  engine.shutdown();
+});

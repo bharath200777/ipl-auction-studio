@@ -3,6 +3,8 @@ import { getBidIncrement, getNextBidAmount, getRetentionSlabPrice, getTeamCounts
 import { computeRoomResults } from "./scoring.js";
 
 const REOPEN_WINDOW_MS = 15 * 60 * 1000;
+const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000;
+const INACTIVITY_SWEEP_MS = 30 * 1000;
 
 function makeRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -32,6 +34,7 @@ export class AuctionEngine {
     this.onRoomEvent = onRoomEvent || (() => {});
     this.timers = new Map(); // roomId -> IntervalHandle
     this.actionLocks = new Set(); // lightweight per-room guard against re-entrancy
+    this.inactivityTimer = null;
   }
 
   /** Re-arm ticking for any in-progress rooms loaded from disk on boot. */
@@ -43,13 +46,46 @@ export class AuctionEngine {
         this.repo.set(room.roomId, room);
       }
     }
+    // Sweep inactive rooms every 30s and auto-end after 10 minutes of inactivity
+    if (this.inactivityTimer) clearInterval(this.inactivityTimer);
+    this.inactivityTimer = setInterval(() => this.checkInactiveRooms(), INACTIVITY_SWEEP_MS);
+    this.inactivityTimer.unref?.();
+    this.checkInactiveRooms();
   }
 
   shutdown() {
+    if (this.inactivityTimer) {
+      clearInterval(this.inactivityTimer);
+      this.inactivityTimer = null;
+    }
     for (const handle of this.timers.values()) {
       clearInterval(handle);
     }
     this.timers.clear();
+  }
+
+  /** Automatically end any non-completed room idle for >= 10 minutes. */
+  checkInactiveRooms(nowMs = Date.now()) {
+    const endedRoomIds = [];
+    for (const room of this.repo.getAll()) {
+      if (room.status === "COMPLETED") continue;
+      const lastActivityMs = Date.parse(room.updatedAt || room.createdAt || "");
+      if (!Number.isFinite(lastActivityMs) || lastActivityMs <= 0) continue;
+      if (nowMs - lastActivityMs < INACTIVITY_TIMEOUT_MS) continue;
+
+      this.stopTicker(room.roomId);
+      room.paused = true;
+      room.currentLot = null;
+      room.rtmPrompt = null;
+      room.endedByInactivity = true;
+      room.endReason = "Ended automatically after 10 minutes of inactivity.";
+      this.publishResultsInternal(room);
+      this.repo.set(room.roomId, room);
+      this.emitEvent(room.roomId, "notice", { message: room.endReason });
+      this.emitUpdate(room);
+      endedRoomIds.push(room.roomId);
+    }
+    return endedRoomIds;
   }
 
   getRoom(roomId) {
@@ -59,7 +95,7 @@ export class AuctionEngine {
   listPublicRooms() {
     return this.repo
       .getAll()
-      .filter((r) => (r.visibility || "PUBLIC") === "PUBLIC")
+      .filter((r) => (r.visibility || "PUBLIC") === "PUBLIC" && r.status !== "COMPLETED")
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
       .map((r) => ({
         roomId: r.roomId,
@@ -1666,6 +1702,8 @@ export class AuctionEngine {
       rtmPrompt: room.rtmPrompt,
       lastBanner: room.lastBanner,
       canUndo: Boolean(room.lastFinalized),
+      endedByInactivity: Boolean(room.endedByInactivity),
+      endReason: room.endReason || null,
       lastFinalized: room.lastFinalized,
       teams: room.teams.map((t) => {
         const counts = getTeamCounts(t, this.playerById);
