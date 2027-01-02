@@ -127,6 +127,42 @@ body.obs-transparent {
   background: rgba(255, 255, 255, 0.24);
 }
 
+/* GPU-composited monochrome skeleton shimmer for slow player images */
+.photo-skeleton {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #141414;
+  pointer-events: none;
+}
+
+.photo-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+  animation: photo-shimmer 1.25s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes photo-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-skeleton::after {
+    animation: none;
+  }
+}
+
 /* Print layout for PDF Squad Sheet export */
 @media print {
   body {

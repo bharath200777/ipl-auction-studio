@@ -95,6 +95,7 @@ export function ProjectorPage({ roomId }) {
                 src={player.image_url}
                 alt={player.name}
                 accentColor={accent}
+                priority
                 className="aspect-[4/5] w-full max-w-[360px] rounded-[2rem] mx-auto"
               />
 

@@ -435,6 +435,7 @@ export function LiveArena({ onLeaveRoom }) {
                                   src={player.image_url}
                                   alt={player.name}
                                   accentColor={leadingTeam ? accentColor : null}
+                                  priority
                                   className="h-full w-full"
                                 />
                                 <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">

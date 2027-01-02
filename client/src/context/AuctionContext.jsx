@@ -137,15 +137,6 @@ export function AuctionProvider({ children }) {
     };
   }, [showToast]);
 
-  // Preload next player's image whenever nextPlayer changes
-  useEffect(() => {
-    const nextUrl = room?.nextPlayer?.image_url;
-    if (nextUrl) {
-      const img = new Image();
-      img.src = nextUrl;
-    }
-  }, [room?.nextPlayer?.image_url]);
-
   // Load private watchlist whenever room or team changes
   useEffect(() => {
     if (!activeRoomId) {
@@ -353,6 +344,27 @@ export function AuctionProvider({ children }) {
     for (const p of meta.players || []) map.set(p.player_id, p);
     return map;
   }, [meta.players]);
+
+  // Preload a rolling buffer of the next 6 players in queue for instant zero-lag transitions
+  const preloadedUrlsRef = useRef(new Set());
+  useEffect(() => {
+    const urls = [];
+    if (room?.nextPlayer?.image_url) urls.push(room.nextPlayer.image_url);
+    if (Array.isArray(room?.queueIds)) {
+      for (const pid of room.queueIds.slice(0, 6)) {
+        const p = playerById.get(pid);
+        if (p?.image_url) urls.push(p.image_url);
+      }
+    }
+    for (const url of urls) {
+      if (!url || url.includes("default-silhouette") || preloadedUrlsRef.current.has(url)) continue;
+      preloadedUrlsRef.current.add(url);
+      const img = new Image();
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.src = url;
+    }
+  }, [room?.nextPlayer?.image_url, room?.queueIds, playerById]);
 
   const isAdmin = Boolean(session.adminToken);
   const myTeam = useMemo(
